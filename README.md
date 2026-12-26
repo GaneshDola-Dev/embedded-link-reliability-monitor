@@ -30,3 +30,13 @@ flowchart LR
     A["STM32F407\nUSART2 115200\nTX: PA2 / RX: PA3"] -->|"UART 8-N-1\nSEQ,TEMP,STATUS,CRC"| B["BeagleBone Black\nUART1 /dev/ttyS1\nC++11 Monitor"]
     B -->|"I2C2\nP9_19 SCL / P9_20 SDA"| C["SSD1306 OLED\n128x32\nLive Status"]
     B -->|"Terminal"| D["Detailed Log\nCRC / MISSING / Reliability"]
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Hardware
+Component	Role	Key Details
+STM32F407	Telemetry transmitter	ARM Cortex-M4, USART2, PA2 TX, PA3 RX
+BeagleBone Black	Receiver + monitor	Debian 9, Linux 4.14.108-ti-r119
+SSD1306 OLED	Live dashboard	0.91", 128x32, I2C 0x3C
+ST-LINK V2	Firmware flashing	SWD
+Jumper Wires	Interconnect	UART (3 wires) + I2C (4 wires)
+    
