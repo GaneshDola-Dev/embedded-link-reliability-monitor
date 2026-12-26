@@ -45,11 +45,11 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 
 | Component | Role | Key Details |
 | :--- | :--- | :--- |
-| **STM32F407** | Telemetry Transmitter | ARM Cortex-M4, USART2, PA2 (TX), PA3 (RX) |
-| **BeagleBone Black** | Receiver + Monitor | Debian 9, Linux 4.14.108-ti-r119 |
-| **SSD1306 OLED** | Live Status Display | 0.91", 128×32 pixels, I2C address `0x3C` |
-| **ST-LINK V2** | Firmware Flasher | SWD interface |
-| **Jumper Wires** | Hardware Interconnect | UART (3 wires) + I2C (4 wires) |
+| STM32F407 | Telemetry Transmitter | ARM Cortex-M4, USART2, PA2 (TX), PA3 (RX) |
+| BeagleBone Black | Receiver + Monitor | Debian 9, Linux 4.14.108-ti-r119 |
+| SSD1306 OLED | Live Status Display | 0.91", 128×32 pixels, I2C address `0x3C` |
+| ST-LINK V2 | Firmware Flasher | SWD interface |
+| Jumper Wires | Hardware Interconnect | UART (3 wires) + I2C (4 wires) |
 
 ---
 
@@ -99,18 +99,6 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 
 
 ---
-
-## Frame Format
-
-| Field | Example | Size | Description |
-| :--- | :--- | :---: | :--- |
-| **SEQ** | `123` | 1–5 bytes | Sequence number, increments every second |
-| **TEMP** | `25.4` | 4 bytes | Simulated temperature |
-| **STATUS** | `OK` | 2 bytes | Controller status |
-| **CRC** | `6B` | 2 bytes | CRC-8 checksum (hex) over payload |
-
-Full Frame Example:
-SEQ:123,TEMP:25.4,STATUS:OK,CRC:6B\r\n
 
 ## Frame Format
 
