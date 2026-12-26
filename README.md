@@ -38,3 +38,73 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
                                                               |   SSD1306 128x32 OLED         |
                                                               |   Live status: S / C / R / Rel|
                                                               +-------------------------------+
+
++--------------------+--------------------------+---------------------------------------------+
+|     Component      |           Role           |                 Key Details                 |
++--------------------+--------------------------+---------------------------------------------+
+| STM32F407          | Telemetry Transmitter    | ARM Cortex-M4, USART2, PA2 TX, PA3 RX       |
+| BeagleBone Black   | Receiver + Monitor       | Debian 9, Linux 4.14.108-ti-r119            |
+| SSD1306 OLED       | Live Status Display      | 0.91", 128x32 pixels, I2C address 0x3C      |
+| ST-LINK V2         | Firmware Flasher         | SWD interface                               |
+| Jumper Wires       | Hardware Interconnect    | UART (3 wires) + I2C (4 wires)              |
++--------------------+--------------------------+---------------------------------------------+
+
++-------------------+                 +-------------------+
+|    STM32F407      |                 |  BeagleBone Black |
+|                   |                 |                   |
+|  PA2 (USART2_TX)  |---------------->|  P9_26 (UART1_RX) |
+|                   |                 |                   |
+|  PA3 (USART2_RX)  |<----------------|  P9_24 (UART1_TX) |
+|                   |                 |                   |
+|  GND              |-----------------|  P9_1 / P9_2 (GND)|
++-------------------+                 +-------------------+
+
++-------------------+                 +-------------------+
+|  SSD1306 OLED     |                 |  BeagleBone Black |
+|                   |                 |                   |
+|  VCC              |-----------------|  P9_3 / P9_4 (3V3)|
+|  GND              |-----------------|  P9_1 / P9_2 (GND)|
+|  SDA              |<--------------->|  P9_20 (I2C2_SDA) |
+|  SCL              |---------------->|  P9_19 (I2C2_SCL) |
++-------------------+                 +-------------------+
+
++-----------------------------------------------------------------------------+
+| 1. STM32F407 generates telemetry frame every 1 second:                      |
+|    Payload: "SEQ:123,TEMP:25.4,STATUS:OK"                                   |
+|    Calculates CRC-8 -> Appends ",CRC:6B"                                    |
+|    Sends over USART2 at 115200 8-N-1                                        |
++-----------------------------------------------------------------------------+
+                                      |
+                                      v
++-----------------------------------------------------------------------------+
+| 2. BeagleBone Black receives on /dev/ttyS1 (UART1)                          |
+|    - Splits payload and CRC field                                           |
+|    - Recalculates CRC-8 and compares                                        |
+|    - If mismatch -> prints [CRC ERROR] and discards                         |
+|    - If match -> parses SEQ, TEMP, STATUS                                   |
++-----------------------------------------------------------------------------+
+                                      |
+                                      v
++-----------------------------------------------------------------------------+
+| 3. Sequence Gap Analysis & Reliability Calculation                          |
+|    - If seq > last_seq + 1 -> prints [MISSING] N packet(s)                  |
+|    - Reliability = received / (received + missing) * 100                    |
++-----------------------------------------------------------------------------+
+                                      |
+                     +----------------+----------------+
+                     |                                 |
+                     v                                 v
++----------------------------------+   +--------------------------------------+
+| 4. Terminal Output               |   | 5. SSD1306 OLED Display (128x32)     |
+| Full detailed line per packet    |   | Page 0: S:6516  (Sequence)           |
+| CRC, Received, Missing, Rel %    |   | Page 1: C:55    (CRC Hex)            |
+| Fault logs: [CRC ERROR], etc.    |   | Page 2: R:24    (Received Count)     |
+|                                  |   | Page 3: Rel:80% (Reliability)        |
++----------------------------------+   +--------------------------------------+
+
++-----------------------------------------------------------------------------+
+| Full Frame Example:                                                         |
+| SEQ:123,TEMP:25.4,STATUS:OK,CRC:6B\r\n                                      |
++-----------------------------------------------------------------------------+
+
+
