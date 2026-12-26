@@ -101,63 +101,7 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 | CRC | `6B` | 2 bytes | CRC-8 checksum (hex) over payload |
 
 ```text
-SEQ:123,TEMP:25.4,STATUS:OK,CRC:6B\r\n
+SEQ:123,TEMP:25.4,STATUS:OK,CRC:6B\r\n 
 
 
-```markdown
----
 
-## STM32F407 Firmware
-
-### CubeMX Configuration
-
-| Setting | Value |
-| :--- | :--- |
-| Peripheral | USART2 |
-| Mode | Asynchronous |
-| Baud Rate | 115200 |
-| Word Length | 8 Bits |
-| Parity | None |
-| Stop Bits | 1 |
-| Flow Control | None |
-| TX Pin | PA2 |
-| RX Pin | PA3 |
-
-### CRC-8 Implementation (Polynomial `0x07`, Init `0x00`)
-
-```c
-static uint8_t crc8(const uint8_t *data, size_t len)
-{
-    uint8_t crc = 0;
-    for (size_t i = 0; i < len; i++)
-    {
-        crc ^= data[i];
-        for (int j = 0; j < 8; j++)
-        {
-            if (crc & 0x80)
-                crc = (uint8_t)((crc << 1) ^ 0x07);
-            else
-                crc <<= 1;
-        }
-    }
-    return crc;
-}
-
-
-```markdown
----
-
-## BeagleBone Black Linux Setup
-
-### Enable UART1 Device Tree Overlay
-
-| Item | Value |
-| :--- | :--- |
-| Config File | `/boot/uEnv.txt` |
-| Overlay File | `/lib/firmware/BB-UART1-00A0.dtbo` |
-| Device Node | `/dev/ttyS1` |
-
-Edit `/boot/uEnv.txt`:
-
-```bash
-sudo nano /boot/uEnv.txt
