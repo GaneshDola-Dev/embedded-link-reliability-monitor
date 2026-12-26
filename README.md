@@ -1,6 +1,6 @@
 <div align="center">
 
-# Embedded Link Reliability Monitor
+# Embedded Linux Reliability Monitor
 
 **STM32F407 + BeagleBone Black | CRC-8 | Packet-Loss Detection | Live OLED Diagnostics**
 
