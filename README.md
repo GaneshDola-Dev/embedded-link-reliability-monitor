@@ -100,8 +100,129 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 | STATUS | `OK` | 2 bytes | Controller status |
 | CRC | `6B` | 2 bytes | CRC-8 checksum (hex) over payload |
 
-```text
-SEQ:123,TEMP:25.4,STATUS:OK,CRC:6B\r\n 
+---
 
+## ⚙️ STM32F407 Firmware
+
+### STM32CubeMX Configuration
+
+USART2 is configured for asynchronous UART communication.
+
+| Parameter | Configuration |
+|-----------|---------------|
+| Peripheral | USART2 |
+| Mode | Asynchronous |
+| Baud Rate | 115200 |
+| Word Length | 8 Bits |
+| Parity | None |
+| Stop Bits | 1 |
+| Hardware Flow Control | None |
+| TX Pin | PA2 |
+| RX Pin | PA3 |
+
+### CRC-8 Implementation
+
+The firmware implements CRC-8 to detect data corruption during UART transmission.
+
+**CRC Configuration**
+
+- Polynomial: `0x07`
+- Initial Value: `0x00`
+- CRC Width: 8 bits
+- Input Reflection: Disabled
+- Output Reflection: Disabled
+- Final XOR: `0x00`
+
+**CRC-8 Function**
+
+~~~c
+static uint8_t crc8(const uint8_t *data, size_t len)
+{
+    uint8_t crc = 0;
+
+    for (size_t i = 0; i < len; i++)
+    {
+        crc ^= data[i];
+
+        for (int j = 0; j < 8; j++)
+        {
+            if (crc & 0x80)
+                crc = (uint8_t)((crc << 1) ^ 0x07);
+            else
+                crc <<= 1;
+        }
+    }
+
+    return crc;
+}
+~~~
+
+### UART Data Transmission
+
+The STM32F407 transmits a telemetry packet approximately every second.
+
+~~~c
+char payload[48];
+char tx_buffer[64];
+
+sequence++;
+
+int payload_len = snprintf(
+    payload,
+    sizeof(payload),
+    "SEQ:%lu,TEMP:25.4,STATUS:OK",
+    (unsigned long)sequence
+);
+
+if (payload_len > 0 && payload_len < (int)sizeof(payload))
+{
+    uint8_t crc = crc8(
+        (const uint8_t *)payload,
+        (size_t)payload_len
+    );
+
+    int message_length = snprintf(
+        tx_buffer,
+        sizeof(tx_buffer),
+        "%s,CRC:%02X\r\n",
+        payload,
+        crc
+    );
+
+    if (message_length > 0 &&
+        message_length < (int)sizeof(tx_buffer))
+    {
+        HAL_UART_Transmit(
+            &huart2,
+            (uint8_t *)tx_buffer,
+            (uint16_t)message_length,
+            100
+        );
+    }
+}
+
+HAL_Delay(1000);
+~~~
+
+### UART Packet Format
+
+Each transmitted packet contains:
+
+| Field | Description |
+|-------|-------------|
+| SEQ | Packet sequence number |
+| TEMP | Temperature field |
+| STATUS | System status |
+| CRC | CRC-8 checksum |
+
+**Example Packet Structure**
+
+~~~text
+SEQ:6507,TEMP:25.4,STATUS:OK,CRC:XX
+~~~
+
+`XX` represents the calculated CRC-8 value.
+
+**Note:** The temperature value `25.4` is currently a fixed demonstration value.
 
 
