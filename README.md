@@ -109,7 +109,62 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 | **STATUS** | `OK` | 2 bytes | Controller status |
 | **CRC** | `6B` | 2 bytes | CRC-8 checksum (hex) over payload |
 
+
+STM32F407 Firmware
+CubeMX Configuration
+USART2: Asynchronous, 115200 Baud, 8-N-1, No Flow Control
+
+Pins: PA2 (TX), PA3 (RX)
 **Full Frame Example:**
 ```text
 SEQ:123,TEMP:25.4,STATUS:OK,CRC:6B\r\n
+
+---
+STM32F407 Firmware
+CubeMX Configuration
+USART2: Asynchronous, 115200 Baud, 8-N-1, No Flow Control
+
+Pins: PA2 (TX), PA3 (RX)
+
+CRC-8 Function
+static uint8_t crc8(const uint8_t *data, size_t len)
+{
+    uint8_t crc = 0;
+    for (size_t i = 0; i < len; i++)
+    {
+        crc ^= data[i];
+        for (int j = 0; j < 8; j++)
+        {
+            if (crc & 0x80)
+                crc = (uint8_t)((crc << 1) ^ 0x07);
+            else
+                crc <<= 1;
+        }
+    }
+    return crc;
+}
+
+Transmit Loop
+
+char payload[48];
+char tx_buffer[64];
+sequence++;
+
+int payload_len = snprintf(payload, sizeof(payload),
+    "SEQ:%lu,TEMP:25.4,STATUS:OK", (unsigned long)sequence);
+
+if (payload_len > 0 && payload_len < (int)sizeof(payload))
+{
+    uint8_t crc = crc8((const uint8_t *)payload, (size_t)payload_len);
+    int message_length = snprintf(tx_buffer, sizeof(tx_buffer),
+        "%s,CRC:%02X\r\n", payload, crc);
+
+    if (message_length > 0 && message_length < (int)sizeof(tx_buffer))
+    {
+        HAL_UART_Transmit(&huart2, (uint8_t *)tx_buffer,
+                          (uint16_t)message_length, 100);
+    }
+}
+HAL_Delay(1000);
+
 
