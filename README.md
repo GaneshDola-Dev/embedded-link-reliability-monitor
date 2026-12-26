@@ -38,7 +38,7 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
                                                               |   SSD1306 128x32 OLED         |
                                                               |   Live status: S / C / R / Rel|
                                                               +-------------------------------+
-
+**Hardware:**
 +--------------------+--------------------------+---------------------------------------------+
 |     Component      |           Role           |                 Key Details                 |
 +--------------------+--------------------------+---------------------------------------------+
@@ -49,6 +49,8 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 | Jumper Wires       | Hardware Interconnect    | UART (3 wires) + I2C (4 wires)              |
 +--------------------+--------------------------+---------------------------------------------+
 
+Wiring Connections:
+UART: STM32F407 ↔ BeagleBone Black
 +-------------------+                 +-------------------+
 |    STM32F407      |                 |  BeagleBone Black |
 |                   |                 |                   |
@@ -58,7 +60,10 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 |                   |                 |                   |
 |  GND              |-----------------|  P9_1 / P9_2 (GND)|
 +-------------------+                 +-------------------+
+Important: TX must go to RX. GND is mandatory.
 
+
+I2C: SSD1306 OLED ↔ BeagleBone Black:
 +-------------------+                 +-------------------+
 |  SSD1306 OLED     |                 |  BeagleBone Black |
 |                   |                 |                   |
