@@ -109,24 +109,23 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 | **STATUS** | `OK` | 2 bytes | Controller status |
 | **CRC** | `6B` | 2 bytes | CRC-8 checksum (hex) over payload |
 
-
-STM32F407 Firmware
-CubeMX Configuration
-USART2: Asynchronous, 115200 Baud, 8-N-1, No Flow Control
-
-Pins: PA2 (TX), PA3 (RX)
-**Full Frame Example:**
-```text
+Full Frame Example:
 SEQ:123,TEMP:25.4,STATUS:OK,CRC:6B\r\n
 
----
 STM32F407 Firmware
 CubeMX Configuration
-USART2: Asynchronous, 115200 Baud, 8-N-1, No Flow Control
+Setting	Value
+Peripheral	USART2
+Mode	Asynchronous
+Baud Rate	115200
+Word Length	8 Bits
+Parity	None
+Stop Bits	1
+Flow Control	None
+TX Pin	PA2
+RX Pin	PA3
 
-Pins: PA2 (TX), PA3 (RX)
-
-CRC-8 Function
+CRC-8 Implementation (Polynomial 0x07, Init 0x00)
 static uint8_t crc8(const uint8_t *data, size_t len)
 {
     uint8_t crc = 0;
@@ -144,8 +143,7 @@ static uint8_t crc8(const uint8_t *data, size_t len)
     return crc;
 }
 
-Transmit Loop
-
+Periodic Transmit Loop (1 Hz)
 char payload[48];
 char tx_buffer[64];
 sequence++;
@@ -166,5 +164,6 @@ if (payload_len > 0 && payload_len < (int)sizeof(payload))
     }
 }
 HAL_Delay(1000);
+
 
 
