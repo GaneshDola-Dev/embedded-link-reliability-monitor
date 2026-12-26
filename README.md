@@ -25,18 +25,9 @@ A real-time embedded communication monitoring system where an **STM32F407** tran
 
 ## System Architecture
 
-┌───────────────────────────┐ UART 115200 8-N-1 ┌───────────────────────────────┐
-│ STM32F407 │ ───────────────────────────> │ BeagleBone Black │
-│ USART2 (PA2 TX / PA3 RX) │ SEQ,TEMP,STATUS,CRC frames │ UART1 on /dev/ttyS1 │
-│ CubeMX / HAL / Embedded C│ │ Debian 9, Linux 4.14.108 │
-└───────────────────────────┘ └───────────────┬───────────────┘
-│
-│ I2C2 (P9_19 SCL, P9_20 SDA)
-▼
-┌───────────────────────────────┐
-│ SSD1306 128×32 OLED │
-│ Live status: S / C / R / Rel│
-└───────────────────────────────┘
+| Sender | Link | Receiver | Peripherals |
+| :--- | :--- | :--- | :--- |
+| **STM32F407** (USART2, PA2 TX / PA3 RX) | UART 115200 8-N-1 | **BeagleBone Black** (UART1 on `/dev/ttyS1`) | I2C2 → SSD1306 OLED + Terminal |
 
 
 ---
